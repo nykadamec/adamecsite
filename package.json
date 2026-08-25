@@ -1,0 +1,27 @@
+{
+  "name": "adamec-site",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Personal portfolio of nykadamec – Astro + Cloudflare Pages",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "cache:clear": "rm -rf .cache"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.2.6"
+  },
+  "allowScripts": {
+    "esbuild": true
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

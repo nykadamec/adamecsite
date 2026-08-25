@@ -1,0 +1,228 @@
+---
+/**
+ * ProjectCard – karta jednoho GitHub repozitáře.
+ *
+ * Zobrazí název, popis, jazyk (s barevnou tečkou), hvězdy, forky,
+ * datum poslední aktualizace a akční tlačítka. OpenMail repozitáře
+ * dostanou navíc badge "OpenMail".
+ */
+
+import type { RepoSummary } from "../lib/github";
+import { formatDate, getRepoUrl } from "../lib/github";
+import { useTranslations, type Locale } from "../lib/i18n";
+
+interface Props {
+  repo: RepoSummary;
+  lang: Locale;
+}
+
+const { repo, lang } = Astro.props;
+const t = useTranslations(lang);
+
+const repoUrl = getRepoUrl(repo);
+const hasHomepage = !!(repo.homepage && repo.homepage.length > 0);
+const updated = formatDate(repo.updatedAt, lang);
+const languageLabel = repo.language ?? t("projectCard.language");
+---
+
+<article class="project-card" data-language={repo.language ?? "default"}>
+	<header class="project-header">
+		<div class="project-title-row">
+			<a
+				class="project-name"
+				href={repo.url}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{repo.name}
+			</a>
+			{repo.isOpenMail && <span class="badge">OpenMail</span>}
+		</div>
+		{repo.description && <p class="project-description">{repo.description}</p>}
+	</header>
+
+	<dl class="project-meta">
+		{repo.language && (
+			<div class="meta-item">
+				<span class="language-dot" aria-hidden="true"></span>
+				<dt class="visually-hidden">{t("projectCard.language")}</dt>
+				<dd>{languageLabel}</dd>
+			</div>
+		)}
+		<div class="meta-item">
+			<dt class="visually-hidden">{t("projectCard.stars")}</dt>
+			<dd>
+				<span aria-hidden="true">★</span>
+				{repo.stars}
+			</dd>
+		</div>
+		<div class="meta-item">
+			<dt class="visually-hidden">{t("projectCard.forks")}</dt>
+			<dd>
+				<span aria-hidden="true">⑂</span>
+				{repo.forks}
+			</dd>
+		</div>
+		<div class="meta-item">
+			<dt class="visually-hidden">{t("projectCard.updated")}</dt>
+			<dd>
+				<time datetime={repo.updatedAt}>{updated}</time>
+			</dd>
+		</div>
+	</dl>
+
+	<div class="project-actions">
+		<a
+			class="btn-primary"
+			href={repo.url}
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			GitHub
+			<span aria-hidden="true">↗</span>
+		</a>
+		{hasHomepage && (
+			<a
+				class="btn-secondary"
+				href={repoUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{t("projectCard.visitHomepage")}
+				<span aria-hidden="true">↗</span>
+			</a>
+		)}
+	</div>
+</article>
+
+<style>
+	.project-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		padding: var(--space-5);
+		background-color: var(--bg-elevated);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		transition:
+			border-color var(--transition-base),
+			transform var(--transition-base),
+			box-shadow var(--transition-base);
+		height: 100%;
+	}
+
+	.project-card:hover {
+		border-color: var(--accent);
+		transform: translateY(-2px);
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+	}
+
+	/* ----- Header (název + popis) ----- */
+	.project-header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.project-title-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		flex-wrap: wrap;
+	}
+
+	.project-name {
+		font-family: var(--font-mono);
+		font-size: 1.125rem;
+		font-weight: 600;
+		color: var(--text);
+		text-decoration: none;
+		word-break: break-word;
+	}
+
+	.project-name:hover,
+	.project-name:focus-visible {
+		color: var(--accent);
+	}
+
+	.project-description {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: 0.9375rem;
+		line-height: 1.5;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	/* ----- Meta řádek ----- */
+	.project-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3) var(--space-4);
+		margin: 0;
+		padding: 0;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.meta-item {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+
+	.meta-item dd {
+		margin: 0;
+	}
+
+	.language-dot {
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background-color: #94a3b8; /* default slate */
+		flex-shrink: 0;
+	}
+
+	/* Barevné tečky podle primárního jazyka repozitáře.
+	   Pokrytí nejběžnějších jazyků z GitHubu; zbytek = default. */
+	.project-card[data-language="JavaScript"] .language-dot {
+		background-color: #f7df1e;
+	}
+	.project-card[data-language="TypeScript"] .language-dot {
+		background-color: #3178c6;
+	}
+	.project-card[data-language="Python"] .language-dot {
+		background-color: #3776ab;
+	}
+	.project-card[data-language="Shell"] .language-dot,
+	.project-card[data-language="Bash"] .language-dot {
+		background-color: #89e051;
+	}
+	.project-card[data-language="Swift"] .language-dot {
+		background-color: #ffac45;
+	}
+
+	/* ----- Akce (tlačítka dole, zarovnaná ke spodnímu okraji gridu) ----- */
+	.project-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: auto;
+		padding-top: var(--space-2);
+	}
+
+	.project-actions :global(.btn-primary),
+	.project-actions :global(.btn-secondary) {
+		font-size: 0.875rem;
+		padding: var(--space-2) var(--space-3);
+	}
+
+	@media (max-width: 640px) {
+		.project-card {
+			padding: var(--space-4);
+		}
+	}
+</style>

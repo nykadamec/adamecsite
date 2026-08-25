@@ -1,0 +1,304 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { useTranslations, type Locale } from "../lib/i18n";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+
+interface Props {
+	lang: Locale;
+	currentPath?: string;
+}
+
+const { lang, currentPath = Astro.url.pathname } = Astro.props;
+const t = useTranslations(lang);
+
+// Pomocné cesty přes Astro i18n helper (zachová prefix /cs/ i /en/).
+const homeHref = getRelativeLocaleUrl(lang, "/");
+const projectsHref = `${getRelativeLocaleUrl(lang, "/")}#projects`;
+const githubHref = "https://github.com/nykadamec";
+
+// Detekce aktivní stránky pro aria-current="page".
+const isHome = currentPath === homeHref || currentPath === `${homeHref}/`;
+
+// Unikátní id pro propojení tlačítka hamburgeru s navigací (aria-controls).
+const navId = `site-nav-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<header class="site-header" data-nav-open="false">
+	<div class="container header-inner">
+		<a class="brand" href={homeHref} aria-label={`${t("site.name")} – ${t("site.tagline")}`}>
+			<span class="brand-name">{t("site.name")}</span>
+			<span class="brand-tagline">{t("site.tagline")}</span>
+		</a>
+
+		<button
+			class="nav-toggle"
+			type="button"
+			aria-label="Menu"
+			aria-controls={navId}
+			aria-expanded="false"
+		>
+			<span class="bar" aria-hidden="true"></span>
+			<span class="bar" aria-hidden="true"></span>
+			<span class="bar" aria-hidden="true"></span>
+		</button>
+
+		<nav class="nav" id={navId} aria-label={t("languageSwitcher.label")}>
+			<a href={homeHref} aria-current={isHome ? "page" : undefined}>{t("nav.home")}</a>
+			<a href={projectsHref}>{t("nav.projects")}</a>
+			<a href={githubHref} target="_blank" rel="noopener noreferrer">
+				{t("nav.github")}
+				<span class="visually-hidden"> (opens in new tab)</span>
+			</a>
+			<LanguageSwitcher lang={lang} />
+		</nav>
+	</div>
+</header>
+
+<script>
+	// Hamburger menu – čisté DOM API, žádný framework.
+	// Přepíná třídu .nav-open na <header>, aktualizuje aria-expanded,
+	// zavírá se na kliknutí na odkaz, kliknutí mimo nebo Escape.
+	const headers = document.querySelectorAll<HTMLElement>(".site-header");
+
+	headers.forEach((header) => {
+		const toggle = header.querySelector<HTMLButtonElement>(".nav-toggle");
+		const nav = header.querySelector<HTMLElement>(".nav");
+		if (!toggle || !nav) return;
+
+		const setOpen = (open: boolean) => {
+			header.dataset.navOpen = String(open);
+			toggle.setAttribute("aria-expanded", String(open));
+			document.body.style.overflow = open ? "hidden" : "";
+		};
+
+		toggle.addEventListener("click", () => {
+			const isOpen = header.dataset.navOpen === "true";
+			setOpen(!isOpen);
+		});
+
+		// Kliknutí na libovolný odkaz v menu zavře hamburger.
+		nav.addEventListener("click", (event) => {
+			const target = event.target as HTMLElement;
+			if (target.closest("a")) {
+				setOpen(false);
+			}
+		});
+
+		// Kliknutí mimo header zavře menu.
+		document.addEventListener("click", (event) => {
+			if (header.dataset.navOpen !== "true") return;
+			const target = event.target as Node;
+			if (!header.contains(target)) {
+				setOpen(false);
+			}
+		});
+
+		// Escape zavře menu a vrátí focus na tlačítko.
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && header.dataset.navOpen === "true") {
+				setOpen(false);
+				toggle.focus();
+			}
+		});
+	});
+</script>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		background-color: var(--bg-elevated);
+		border-bottom: 1px solid var(--border);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+	}
+
+	.header-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding-block: var(--space-3);
+	}
+
+	/* ----- Brand ------------------------------------------------------------ */
+	.brand {
+		display: inline-flex;
+		align-items: baseline;
+		gap: var(--space-2);
+		color: var(--text);
+		text-decoration: none;
+		transition: opacity var(--transition-fast);
+	}
+
+	.brand:hover,
+	.brand:focus-visible {
+		opacity: 0.85;
+	}
+
+	.brand-name {
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		color: var(--text);
+	}
+
+	.brand-name::before {
+		content: "";
+		display: inline-block;
+		width: 0.625rem;
+		height: 0.625rem;
+		margin-right: 0.5rem;
+		border-radius: 50%;
+		background-color: var(--accent);
+		vertical-align: middle;
+		transform: translateY(-1px);
+	}
+
+	.brand-tagline {
+		font-size: 0.75rem;
+		font-weight: 400;
+		color: var(--text-muted);
+		letter-spacing: 0.02em;
+	}
+
+	/* ----- Navigace (desktop) ----------------------------------------------- */
+	.nav {
+		display: flex;
+		align-items: center;
+		gap: var(--space-5);
+	}
+
+	.nav a {
+		position: relative;
+		color: var(--text-muted);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		text-decoration: none;
+		padding-block: var(--space-1);
+		transition: color var(--transition-fast);
+	}
+
+	.nav a:hover,
+	.nav a:focus-visible {
+		color: var(--text);
+	}
+
+	.nav a[aria-current="page"] {
+		color: var(--accent);
+	}
+
+	.nav a[aria-current="page"]::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -4px;
+		height: 2px;
+		background-color: var(--accent);
+		border-radius: 2px;
+	}
+
+	/* Externí odkaz (GitHub) – nenese aria-current, ale vizuálně stejný. */
+	.nav a[target="_blank"] {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	/* ----- Hamburger tlačítko (jen <768px) ---------------------------------- */
+	.nav-toggle {
+		display: none;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 4px;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		background: transparent;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		cursor: pointer;
+		color: var(--text);
+		transition: border-color var(--transition-fast), background-color var(--transition-fast);
+	}
+
+	.nav-toggle:hover,
+	.nav-toggle:focus-visible {
+		border-color: var(--accent);
+		background-color: var(--bg);
+	}
+
+	.nav-toggle .bar {
+		display: block;
+		width: 18px;
+		height: 2px;
+		background-color: var(--text);
+		border-radius: 2px;
+		transform-origin: center;
+		transition: transform var(--transition-base), opacity var(--transition-fast);
+	}
+
+	/* Animace hamburgeru při otevření (X). */
+	[data-nav-open="true"] .nav-toggle {
+		border-color: var(--accent);
+	}
+
+	[data-nav-open="true"] .nav-toggle .bar:nth-child(1) {
+		transform: translateY(6px) rotate(45deg);
+	}
+
+	[data-nav-open="true"] .nav-toggle .bar:nth-child(2) {
+		opacity: 0;
+	}
+
+	[data-nav-open="true"] .nav-toggle .bar:nth-child(3) {
+		transform: translateY(-6px) rotate(-45deg);
+	}
+
+	/* ----- Mobilní rozložení (<768px) --------------------------------------- */
+	@media (max-width: 768px) {
+		.nav-toggle {
+			display: flex;
+		}
+
+		.brand-tagline {
+			display: none;
+		}
+
+		.nav {
+			position: absolute;
+			top: 100%;
+			left: 0;
+			right: 0;
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--space-2);
+			padding: var(--space-4) var(--space-5) var(--space-5);
+			background-color: var(--bg-elevated);
+			border-bottom: 1px solid var(--border);
+			box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+			transform: translateY(-8px);
+			opacity: 0;
+			pointer-events: none;
+			transition: transform var(--transition-base), opacity var(--transition-base);
+		}
+
+		[data-nav-open="true"] .nav {
+			transform: translateY(0);
+			opacity: 1;
+			pointer-events: auto;
+		}
+
+		.nav a {
+			padding-block: var(--space-2);
+			font-size: 1rem;
+		}
+
+		.nav a[aria-current="page"]::after {
+			bottom: 0;
+		}
+	}
+</style>

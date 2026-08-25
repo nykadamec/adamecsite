@@ -1,0 +1,78 @@
+---
+/**
+ * Section – wrapper pro opakující se strukturu sekcí na stránce.
+ *
+ * Použití:
+ *   <Section id="openmail" title="Hlavní projekty" subtitle="...">
+ *     <p>obsah</p>
+ *   </Section>
+ */
+
+interface Props {
+	id?: string;
+	title: string;
+	subtitle?: string;
+}
+
+const { id, title, subtitle } = Astro.props;
+---
+
+<section id={id} class="section">
+	<div class="container">
+		<header class="section-header">
+			<h2 class="section-title">{title}</h2>
+			{subtitle && <p class="section-subtitle">{subtitle}</p>}
+		</header>
+		<div class="section-content">
+			<slot />
+		</div>
+	</div>
+</section>
+
+<style>
+	.section {
+		/* Scroll offset, aby sticky header nepřekrýval anchorované sekce. */
+		scroll-margin-top: 80px;
+		padding-block: var(--space-8);
+	}
+
+	.section-header {
+		margin-bottom: var(--space-6);
+	}
+
+	.section-title {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		font-size: clamp(1.75rem, 3vw, 2.25rem);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--text);
+		margin: 0;
+	}
+
+	/* Akcent tečka před nadpisem – konzistentní s brandem v headeru. */
+	.section-title::before {
+		content: "";
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background-color: var(--accent);
+		flex-shrink: 0;
+	}
+
+	.section-subtitle {
+		margin-top: var(--space-2);
+		font-size: 1rem;
+		line-height: 1.6;
+		color: var(--text-muted);
+		max-width: 60ch;
+	}
+
+	@media (max-width: 640px) {
+		.section {
+			padding-block: var(--space-7);
+		}
+	}
+</style>

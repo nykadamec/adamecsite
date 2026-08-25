@@ -1,0 +1,87 @@
+---
+import { useTranslations, type Locale } from "../lib/i18n";
+
+interface Props {
+	lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Vygeneruj URL pro přepnutí jazyka – zachová aktuální cestu.
+function getSwitchUrl(currentPath: string, currentLang: Locale, targetLang: Locale): string {
+	if (currentPath.startsWith("/en/") || currentPath === "/en") {
+		const rest = currentPath === "/en" ? "/" : currentPath.slice(3);
+		return targetLang === "en" ? currentPath : `/cs${rest || "/"}`;
+	}
+	if (currentPath.startsWith("/cs/") || currentPath === "/cs") {
+		const rest = currentPath === "/cs" ? "/" : currentPath.slice(3);
+		return targetLang === "cs" ? currentPath : `/en${rest || "/"}`;
+	}
+	// Root redirect případ – žádný locale prefix v cestě.
+	return `/${targetLang}/`;
+}
+
+const currentPath = Astro.url.pathname;
+const csHref = getSwitchUrl(currentPath, lang, "cs");
+const enHref = getSwitchUrl(currentPath, lang, "en");
+
+const switcherLabel = t("languageSwitcher.label");
+const currentName = lang === "cs" ? t("languageSwitcher.current") : "English";
+---
+
+<div class="lang-switcher" role="group" aria-label={switcherLabel}>
+	<a
+		href={csHref}
+		class:list={["lang-link", { active: lang === "cs" }]}
+		aria-current={lang === "cs" ? "true" : undefined}
+		aria-label={lang === "cs" ? `${switcherLabel}: ${currentName} (aktivní)` : `${switcherLabel}: čeština`}
+		hreflang="cs"
+	> CZ </a>
+	<a
+		href={enHref}
+		class:list={["lang-link", { active: lang === "en" }]}
+		aria-current={lang === "en" ? "true" : undefined}
+		aria-label={lang === "en" ? `${switcherLabel}: ${currentName} (aktivní)` : `${switcherLabel}: English`}
+		hreflang="en"
+	> EN </a>
+</div>
+
+<style>
+	.lang-switcher {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 2px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background-color: var(--bg);
+	}
+
+	.lang-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 36px;
+		padding: 4px 10px;
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		color: var(--text-muted);
+		text-decoration: none;
+		border-radius: calc(var(--radius-md) - 2px);
+		transition: color var(--transition-fast), background-color var(--transition-fast);
+	}
+
+	.lang-link:hover,
+	.lang-link:focus-visible {
+		color: var(--text);
+	}
+
+	.lang-link.active {
+		color: var(--accent);
+		background-color: var(--bg-elevated);
+		font-weight: 700;
+		box-shadow: inset 0 0 0 1px var(--border);
+	}
+</style>

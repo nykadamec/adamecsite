@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../../components/Hero.astro";
+import Section from "../../components/Section.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import Contact from "../../components/Contact.astro";
+import { useTranslations, getLocaleFromUrl } from "../../lib/i18n";
+import { getProjects } from "../../lib/projects";
+
+const lang = getLocaleFromUrl(Astro.url);
+const t = useTranslations(lang);
+const projects = getProjects("cs");
+---
+
+<BaseLayout
+	lang={lang}
+	title="Dominik Adamec | nykadamec"
+	description={t("site.description")}
+>
+	<main>
+		<Hero lang={lang} />
+
+		<Section
+			id="projects"
+			title={t("home.projectsTitle")}
+			subtitle={t("home.projectsSubtitle")}
+		>
+			<div class="projects-grid">
+				{projects.map((project) => <ProjectCard repo={project} lang="cs" />)}
+			</div>
+		</Section>
+
+		<hr class="section-divider" aria-hidden="true" />
+
+		<Section id="contact" title={t("home.contactTitle")}>
+			<Contact lang="cs" />
+		</Section>
+	</main>
+</BaseLayout>

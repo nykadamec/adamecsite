@@ -1,0 +1,200 @@
+---
+/**
+ * Hero – úvodní sekce homepage.
+ *
+ * Struktura:
+ *   - značka (text s accent tečkou – avatar placeholder)
+ *   - jméno (velké, gradient text)
+ *   - tagline (mono, uppercase, accent)
+ *   - intro (větší odstavec, muted)
+ *   - 2 CTA tlačítka (primární GitHub, sekundární scroll na #projects)
+ *
+ * Všechny texty jsou lokalizované přes useTranslations(lang).
+ */
+
+import { useTranslations, type Locale } from "../lib/i18n";
+
+interface Props {
+	lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const githubUrl = "https://github.com/nykadamec";
+---
+
+<section class="hero" aria-labelledby="hero-name">
+	<div class="container">
+		<div class="hero-eyebrow" aria-hidden="true">
+			<span class="hero-dot"></span>
+			<span class="hero-eyebrow-text">{t("site.tagline")}</span>
+		</div>
+
+		<h1 id="hero-name" class="hero-name">{t("site.name")}</h1>
+
+		<p class="hero-tagline">{t("site.tagline")}</p>
+
+		<p class="hero-intro">{t("site.intro")}</p>
+
+		<div class="hero-cta">
+			<a
+				class="btn-primary"
+				href={githubUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				GitHub
+				<span class="btn-icon" aria-hidden="true">↗</span>
+			</a>
+			<a class="btn-secondary" href="#projects">
+				{t("nav.projects")}
+			</a>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		/* Větší horní odsazení, aby hero "dýchal" pod sticky headerem. */
+		padding-block: var(--space-8) var(--space-8);
+		position: relative;
+	}
+
+	/* Jemný ambient glow za jménem – monochromatický, neruší. */
+	.hero::before {
+		content: "";
+		position: absolute;
+		top: 10%;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(600px, 80%);
+		height: 320px;
+		background: radial-gradient(
+			ellipse at center,
+			color-mix(in srgb, var(--accent) 12%, transparent) 0%,
+			transparent 70%
+		);
+		filter: blur(40px);
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	.hero-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin-bottom: var(--space-4);
+		padding: var(--space-1) var(--space-3);
+		border: 1px solid var(--border);
+		border-radius: 9999px;
+		background-color: color-mix(in srgb, var(--bg-elevated) 60%, transparent);
+	}
+
+	.hero-dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background-color: var(--accent);
+		box-shadow: 0 0 12px var(--accent);
+		animation: hero-pulse 2.4s ease-in-out infinite;
+	}
+
+	.hero-eyebrow-text {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--text-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.hero-name {
+		/* Gradient text – accent na text pro výrazný hlavní nadpis. */
+		font-size: clamp(2.5rem, 5vw, 4rem);
+		font-weight: 700;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		margin: 0 0 var(--space-3);
+		background: linear-gradient(
+			180deg,
+			var(--text) 0%,
+			color-mix(in srgb, var(--text) 70%, var(--accent)) 100%
+		);
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+	}
+
+	.hero-tagline {
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--accent);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		margin: 0 0 var(--space-4);
+	}
+
+	.hero-intro {
+		font-size: 1.125rem;
+		line-height: 1.6;
+		color: var(--text-muted);
+		max-width: 60ch;
+		margin: 0 0 var(--space-6);
+	}
+
+	.hero-cta {
+		display: flex;
+		gap: var(--space-3);
+		flex-wrap: wrap;
+	}
+
+	/* Ikona v primárním tlačítku. */
+	.btn-icon {
+		font-family: var(--font-mono);
+		font-size: 0.9em;
+		transition: transform var(--transition-fast);
+	}
+
+	.btn-primary:hover .btn-icon,
+	.btn-primary:focus-visible .btn-icon {
+		transform: translate(2px, -2px);
+	}
+
+	@keyframes hero-pulse {
+		0%,
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 0.55;
+			transform: scale(0.85);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.hero {
+			padding-block: var(--space-7) var(--space-7);
+		}
+
+		.hero-cta {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.hero-cta :global(.btn-primary),
+		.hero-cta :global(.btn-secondary) {
+			justify-content: center;
+		}
+	}
+
+	/* Respektuj prefers-reduced-motion. */
+	@media (prefers-reduced-motion: reduce) {
+		.hero-dot {
+			animation: none;
+		}
+	}
+</style>

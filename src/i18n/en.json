@@ -1,0 +1,57 @@
+{
+  "site": {
+    "name": "Dominik Adamec",
+    "tagline": "nykadamec",
+    "description": "Personal portfolio of Dominik Adamec – developer, projects, and open-source.",
+    "intro": "I'm Dominik Adamec, a developer working on iOS and open-source projects. Here you'll find my selected projects including OpenMail and what I'm currently working on."
+  },
+  "nav": {
+    "home": "Home",
+    "projects": "Projects",
+    "github": "GitHub"
+  },
+  "home": {
+    "featuredTitle": "Featured Projects",
+    "projectsTitle": "Projects from GitHub",
+    "projectsSubtitle": "Selected projects",
+    "contactTitle": "Contact",
+    "contactText": "Interested in working together? Get in touch."
+  },
+  "projects": {
+    "openmail-source": {
+      "description": "Open-source IPA for openMail – source files for KSign, ESign, and AltStore.",
+      "fullDescription": "openMail is an open-source iOS mail client distributed as an IPA. This repository contains source files for signing via KSign, ESign, and AltStore without requiring a developer account."
+    },
+    "openmail_ios_dev": {
+      "description": "iOS development version of openMail – active development and testing of new features.",
+      "fullDescription": "Development branch of openMail for iOS – experimental features, testing, and iteration before releasing to the production branch."
+    },
+    "inzoi_canvas": {
+      "description": "Interactive canvas for inZOI – tool for creating and sharing visual content.",
+      "fullDescription": "inZOI canvas is a JavaScript application for interactive creation and editing of visual content. Built for rapid prototyping and easy sharing."
+    }
+  },
+  "contact": {
+    "email": "Email",
+    "emailLabel": "Opens your mail client",
+    "emailValue": "dominik@adamec.site",
+    "githubLabel": "Public repos and profile",
+    "githubValue": "github.com/nykadamec"
+  },
+  "projectCard": {
+    "stars": "stars",
+    "forks": "forks",
+    "updated": "Updated",
+    "viewOnGithub": "View on GitHub",
+    "visitHomepage": "Visit website",
+    "language": "Language"
+  },
+  "footer": {
+    "copyright": "© {year} nykadamec. All rights reserved.",
+    "builtWith": "Built with Astro and Cloudflare Pages"
+  },
+  "languageSwitcher": {
+    "current": "English",
+    "label": "Language"
+  }
+}

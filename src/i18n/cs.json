@@ -1,0 +1,57 @@
+{
+  "site": {
+    "name": "Dominik Adamec",
+    "tagline": "nykadamec",
+    "description": "Osobní portfolio Dominika Adamec – vývojář, projekty a open-source.",
+    "intro": "Jsem Dominik Adamec, vývojář pracující na iOS a open-source projektech. Tady najdeš moje vybrané projekty včetně OpenMail a na čem zrovna dělám."
+  },
+  "nav": {
+    "home": "Domů",
+    "projects": "Projekty",
+    "github": "GitHub"
+  },
+  "home": {
+    "featuredTitle": "Hlavní projekty",
+    "projectsTitle": "Projekty z GitHubu",
+    "projectsSubtitle": "Vybrané projekty",
+    "contactTitle": "Kontakt",
+    "contactText": "Zájem o spolupráci? Napište mi."
+  },
+  "projects": {
+    "openmail-source": {
+      "description": "Open-source IPA pro openMail – zdrojové soubory pro KSign, ESign a AltStore.",
+      "fullDescription": "openMail je open-source iOS mail klient, distribuovaný jako IPA. Tento repozitář obsahuje zdrojové soubory pro podepisování přes KSign, ESign a AltStore bez nutnosti účtu vývojáře."
+    },
+    "openmail_ios_dev": {
+      "description": "iOS development verze openMail – aktivní vývoj a testování nových funkcí.",
+      "fullDescription": "Vývojářská větev openMail pro iOS – experimentální featury, testování a iterace před vydáním do produkční větve."
+    },
+    "inzoi_canvas": {
+      "description": "Interaktivní canvas pro inZOI – nástroj pro tvorbu a sdílení vizuálního obsahu.",
+      "fullDescription": "inZOI canvas je JavaScript aplikace pro interaktivní tvorbu a editaci vizuálního obsahu. Postaveno pro rychlé prototypování a snadné sdílení."
+    }
+  },
+  "contact": {
+    "email": "Email",
+    "emailLabel": "Otevře mail client",
+    "emailValue": "dominik@adamec.site",
+    "githubLabel": "Veřejné repozitáře a profil",
+    "githubValue": "github.com/nykadamec"
+  },
+  "projectCard": {
+    "stars": "hvězdiček",
+    "forks": "forků",
+    "updated": "Aktualizováno",
+    "viewOnGithub": "Zobrazit na GitHubu",
+    "visitHomepage": "Otevřít web",
+    "language": "Jazyk"
+  },
+  "footer": {
+    "copyright": "© {year} nykadamec. Všechna práva vyhrazena.",
+    "builtWith": "Postaveno s Astro a Cloudflare Pages"
+  },
+  "languageSwitcher": {
+    "current": "Čeština",
+    "label": "Jazyk"
+  }
+}
